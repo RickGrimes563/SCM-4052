@@ -1,0 +1,18 @@
+{
+  "test": "WebSocket Booking Notification",
+  "connection": "Success",
+  "authentication": "Valid JWT",
+  "subscription": "ACK received",
+  "bookingId": "4f02ae99-7691-4276-b075-8f83c172f215",
+  "resourceId": "4052-R1",
+  "seats": 1,
+  "bookingStatus": "Confirmed",
+  "event": {
+    "TransactionId": "4f02ae99-7691-4276-b075-8f83c172f215",
+    "ResourceId": "4052-R1",
+    "EventType": "BookingCreated",
+    "RemainingCapacity": 4071
+  },
+  "missingTokenTest": "HTTP 401",
+  "result": "PASS"
+}
