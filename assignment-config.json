@@ -1,0 +1,26 @@
+
+{
+  "studentId": "2124051",
+  "assignmentNumber": 4052,
+  "project": "Events",
+  "serviceA": "Booking",
+  "serviceB": "Ticket Capacity",
+  "namespace": "scm-4052",
+  "resources": [
+    {
+      "id": "4052-R1",
+      "initialCapacity": 4072
+    },
+    {
+      "id": "4052-R2",
+      "initialCapacity": 4077
+    },
+    {
+      "id": "4052-R3",
+      "initialCapacity": 4082
+    }
+  ],
+  "businessRule": {
+    "maximumSeatsPerBooking": 3
+  }
+}
