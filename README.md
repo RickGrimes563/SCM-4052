@@ -240,3 +240,33 @@ The deployment script completed successfully.
 GitHub repository:
 
 `https://github.com/RickGrimes563/SCM-4052`
+
+## Testing
+
+### Automated Tests
+- Build completed successfully.
+- All 5 gRPC unit tests passed.
+- Tests cover reservation, insufficient capacity, duplicate release, and capacity adjustment.
+
+### REST API Tests
+- Admin login successful.
+- Booking creation returned HTTP 201.
+- Invalid booking with more than 3 seats returned HTTP 400.
+- Missing JWT token returned HTTP 401.
+- Non-admin DELETE request returned HTTP 403.
+
+### SOAP Tests
+- WSDL endpoint returned HTTP 200.
+- Valid resource availability request returned the correct capacity.
+- Invalid resource request returned a SOAP Fault.
+
+### WebSocket Tests
+- Authenticated WebSocket connection established successfully.
+- Subscription received an ACK response.
+- Successful booking creation triggered a BookingCreated event with the remaining capacity.
+
+### Deployment Tests
+- Docker images built and loaded successfully.
+- Kubernetes deployments completed successfully.
+- Both service pods reached Running and Ready status.
+- CI/CD deployment script completed successfully.
