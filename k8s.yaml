@@ -1,0 +1,104 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: serviceb
+  namespace: scm-4052
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: serviceb
+  template:
+    metadata:
+      labels:
+        app: serviceb
+    spec:
+      containers:
+        - name: serviceb
+          image: scm-4052-serviceb:v1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5085
+              name: grpc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: serviceb
+  namespace: scm-4052
+spec:
+  selector:
+    app: serviceb
+  ports:
+    - name: grpc
+      port: 8080
+      targetPort: 5085
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: servicea
+  namespace: scm-4052
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: servicea
+  template:
+    metadata:
+      labels:
+        app: servicea
+    spec:
+      containers:
+        - name: servicea
+          image: scm-4052-servicea:v1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: ASPNETCORE_URLS
+              value: "http://+:8080"
+            - name: ASPNETCORE_ENVIRONMENT
+              value: "Development"
+            - name: CAPACITY_SERVICE_URL
+              value: "http://serviceb:8080"
+            - name: JwtSettings__Issuer
+              value: "SCM-4052"
+            - name: JwtSettings__Audience
+              value: "SCM-4052-Clients"
+            - name: JwtSettings__ExpiryMinutes
+              value: "60"
+            - name: JwtSettings__SecretKey
+              valueFrom:
+                secretKeyRef:
+                  name: scm-4052-secrets
+                  key: JWT_SECRET_KEY
+            - name: AUTH_ADMIN_USERNAME
+              value: "admin"
+            - name: AUTH_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: scm-4052-secrets
+                  key: AUTH_ADMIN_PASSWORD
+            - name: AUTH_USER_USERNAME
+              value: "user"
+            - name: AUTH_USER_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: scm-4052-secrets
+                  key: AUTH_USER_PASSWORD
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: servicea
+  namespace: scm-4052
+spec:
+  type: NodePort
+  selector:
+    app: servicea
+  ports:
+    - port: 8080
+      targetPort: 8080
+      nodePort: 30085

@@ -1,0 +1,35 @@
+
+services:
+  serviceb:
+    build:
+      context: .
+      dockerfile: ServiceB/Dockerfile
+    image: scm-4052-serviceb:v1
+    container_name: scm-4052-serviceb
+    environment:
+      PORT: "8080"
+    ports:
+      - "5085:8080"
+
+  servicea:
+    build:
+      context: .
+      dockerfile: ServiceA/Dockerfile
+    image: scm-4052-servicea:v1
+    container_name: scm-4052-servicea
+    environment:
+      ASPNETCORE_URLS: "http://+:8080"
+      ASPNETCORE_ENVIRONMENT: "Development"
+      CAPACITY_SERVICE_URL: "http://serviceb:8080"
+      JwtSettings__SecretKey: ${JWT_SECRET_KEY}
+      JwtSettings__Issuer: SCM-4052
+      JwtSettings__Audience: SCM-4052-Clients
+      JwtSettings__ExpiryMinutes: "60"
+      AUTH_ADMIN_USERNAME: admin
+      AUTH_ADMIN_PASSWORD: ${AUTH_ADMIN_PASSWORD}
+      AUTH_USER_USERNAME: user
+      AUTH_USER_PASSWORD: ${AUTH_USER_PASSWORD}
+    ports:
+      - "5145:8080"
+    depends_on:
+      - serviceb

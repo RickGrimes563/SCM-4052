@@ -1,0 +1,29 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261216185617
+Username: YOUSSEF\youss
+RunAs User: YOUSSEF\youss
+Configuration Name: 
+Machine: YOUSSEF (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -noexit -command try { . "c:\Users\youss\AppData\Local\Programs\Microsoft VS Code\b0a88f1ae0\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Process ID: 18952
+PSVersion: 5.1.26100.9711
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9711
+BuildVersion: 10.0.26100.9711
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is C:\Users\youss\Documents\SCM-4052\logs\deployment.log
+===== SCM-4052 CI/CD STARTED =====
+
+[1/7] Reading Git commit...
+
+===== CI/CD FAILED =====
+Git command failed.
+**********************
+Windows PowerShell transcript end
+End time: 20261216185618
+**********************
