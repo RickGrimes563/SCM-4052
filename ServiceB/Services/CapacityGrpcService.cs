@@ -17,6 +17,8 @@ public class CapacityGrpcService : Capacity.CapacityBase
     private static readonly Dictionary<string, int> Capacities =
         new(InitialCapacities);
 
+    private static readonly Dictionary<string, (string ResourceId, int Seats)> Reservations = new();
+
     public override Task<AvailabilityResponse> GetAvailability(
         AvailabilityRequest request,
         ServerCallContext context)
@@ -41,16 +43,25 @@ public class CapacityGrpcService : Capacity.CapacityBase
     {
         lock (_lock)
         {
+            if (string.IsNullOrWhiteSpace(request.BookingId))
+                return Task.FromResult(Failure("Booking ID is required."));
+
             if (request.Seats <= 0)
                 return Task.FromResult(Failure("Seats must be positive."));
 
             if (!Capacities.TryGetValue(request.ResourceId, out int remaining))
                 return Task.FromResult(Failure("Resource not found."));
 
+            if (Reservations.ContainsKey(request.BookingId))
+                return Task.FromResult(Failure("Booking already exists."));
+
             if (request.Seats > remaining)
                 return Task.FromResult(Failure("Insufficient capacity."));
 
             Capacities[request.ResourceId] -= request.Seats;
+
+            Reservations[request.BookingId] =
+                (request.ResourceId, request.Seats);
 
             return Task.FromResult(Success(
                 "Reservation successful.", Capacities[request.ResourceId]));
@@ -63,16 +74,16 @@ public class CapacityGrpcService : Capacity.CapacityBase
     {
         lock (_lock)
         {
-            if (request.Seats <= 0)
-                return Task.FromResult(Failure("Seats must be positive."));
+            if (!Reservations.TryGetValue(request.BookingId, out var reservation))
+                return Task.FromResult(Failure("Booking not found or already released."));
 
-            if (!Capacities.TryGetValue(request.ResourceId, out int remaining))
-                return Task.FromResult(Failure("Resource not found."));
+            if (reservation.ResourceId != request.ResourceId ||
+                reservation.Seats != request.Seats)
+                return Task.FromResult(Failure("Booking details do not match."));
 
-            if (request.Seats > InitialCapacities[request.ResourceId] - remaining)
-                return Task.FromResult(Failure("Release exceeds reserved capacity."));
+            Capacities[request.ResourceId] += reservation.Seats;
 
-            Capacities[request.ResourceId] += request.Seats;
+            Reservations.Remove(request.BookingId);
 
             return Task.FromResult(Success(
                 "Capacity released.", Capacities[request.ResourceId]));
@@ -91,6 +102,13 @@ public class CapacityGrpcService : Capacity.CapacityBase
             if (!Capacities.TryGetValue(request.ResourceId, out int remaining))
                 return Task.FromResult(Failure("Resource not found."));
 
+            if (!Reservations.TryGetValue(request.BookingId, out var reservation))
+                return Task.FromResult(Failure("Booking not found."));
+
+            if (reservation.ResourceId != request.ResourceId ||
+                reservation.Seats != request.OldSeats)
+                return Task.FromResult(Failure("Booking details do not match."));
+
             int difference = request.NewSeats - request.OldSeats;
 
             if (difference > remaining)
@@ -102,6 +120,9 @@ public class CapacityGrpcService : Capacity.CapacityBase
                 return Task.FromResult(Failure("Invalid capacity adjustment."));
 
             Capacities[request.ResourceId] = updated;
+
+            Reservations[request.BookingId] =
+                (request.ResourceId, request.NewSeats);
 
             return Task.FromResult(Success(
                 "Capacity adjusted.", updated));

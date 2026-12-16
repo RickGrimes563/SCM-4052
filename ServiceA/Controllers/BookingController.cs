@@ -53,20 +53,21 @@ public class BookingController : ControllerBase
         if (request.Seats < 1 || request.Seats > 3)
             return BadRequest("A booking must contain between 1 and 3 seats.");
 
+        var booking = new Booking
+        {
+            ResourceId = request.ResourceId,
+            Seats = request.Seats
+        };
+
         try
         {
             var result = await _capacityClient.ReserveAsync(
-                request.ResourceId,
-                request.Seats);
+                booking.ResourceId,
+                booking.Seats,
+                booking.Id.ToString());
 
             if (!result.Success)
                 return BadRequest(result.Message);
-
-            var booking = new Booking
-            {
-                ResourceId = request.ResourceId,
-                Seats = request.Seats
-            };
 
             _repository.Add(booking);
 
@@ -112,7 +113,8 @@ public class BookingController : ControllerBase
             var result = await _capacityClient.AdjustAsync(
                 booking.ResourceId,
                 booking.Seats,
-                request.Seats);
+                request.Seats,
+                booking.Id.ToString());
 
             if (!result.Success)
                 return BadRequest(result.Message);
@@ -149,7 +151,8 @@ public class BookingController : ControllerBase
         {
             var result = await _capacityClient.ReleaseAsync(
                 booking.ResourceId,
-                booking.Seats);
+                booking.Seats,
+                booking.Id.ToString());
 
             if (!result.Success)
                 return BadRequest(result.Message);

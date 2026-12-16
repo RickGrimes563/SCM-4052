@@ -21,37 +21,47 @@ public class CapacityClientService
             });
     }
 
-    public async Task<CapacityChangeResponse> ReserveAsync(string resourceId, int seats)
+    public async Task<CapacityChangeResponse> ReserveAsync(
+        string resourceId,
+        int seats,
+        string bookingId)
     {
         return await _client.ReserveAsync(
             new CapacityChangeRequest
             {
                 ResourceId = resourceId,
-                Seats = seats
+                Seats = seats,
+                BookingId = bookingId
             });
     }
 
-    public async Task<CapacityChangeResponse> ReleaseAsync(string resourceId, int seats)
+    public async Task<CapacityChangeResponse> ReleaseAsync(
+        string resourceId,
+        int seats,
+        string bookingId)
     {
         return await _client.ReleaseAsync(
             new CapacityChangeRequest
             {
                 ResourceId = resourceId,
-                Seats = seats
+                Seats = seats,
+                BookingId = bookingId
             });
     }
 
     public async Task<CapacityChangeResponse> AdjustAsync(
         string resourceId,
         int oldSeats,
-        int newSeats)
+        int newSeats,
+        string bookingId)
     {
         return await _client.AdjustAsync(
             new AdjustRequest
             {
                 ResourceId = resourceId,
                 OldSeats = oldSeats,
-                NewSeats = newSeats
+                NewSeats = newSeats,
+                BookingId = bookingId
             });
     }
 }
