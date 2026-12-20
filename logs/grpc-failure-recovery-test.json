@@ -1,0 +1,16 @@
+{
+  "test": "gRPC Service Failure and Recovery",
+  "result": "PASS",
+  "serviceBStopped": true,
+  "bookingDuringFailure": {
+    "expectedStatus": 503,
+    "actualStatus": 503
+  },
+  "serviceBRestarted": true,
+  "bookingAfterRecovery": {
+    "id": "2617e540-16f3-45e5-a72d-24fa11b63e81",
+    "resourceId": "4052-R2",
+    "seats": 1,
+    "status": "Confirmed"
+  }
+}
