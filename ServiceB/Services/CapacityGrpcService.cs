@@ -19,6 +19,21 @@ public class CapacityGrpcService : Capacity.CapacityBase
 
     private static readonly Dictionary<string, (string ResourceId, int Seats)> Reservations = new();
 
+    public static void Reset()
+    {
+        lock (_lock)
+        {
+            Capacities.Clear();
+
+            foreach (var item in InitialCapacities)
+            {
+                Capacities[item.Key] = item.Value;
+            }
+
+            Reservations.Clear();
+        }
+    }
+
     public override Task<AvailabilityResponse> GetAvailability(
         AvailabilityRequest request,
         ServerCallContext context)

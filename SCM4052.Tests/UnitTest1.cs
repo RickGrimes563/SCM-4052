@@ -12,6 +12,8 @@ public class CapacityGrpcServiceTests
     [Fact]
     public async Task Reserve_ValidBooking_ReducesCapacity()
     {
+        CapacityGrpcService.Reset();
+
         var before = await _service.GetAvailability(
             new AvailabilityRequest { ResourceId = "4052-R1" }, null!);
 
@@ -33,6 +35,8 @@ public class CapacityGrpcServiceTests
     [Fact]
     public async Task Reserve_InsufficientCapacity_DoesNotChangeCapacity()
     {
+        CapacityGrpcService.Reset();
+
         var before = await _service.GetAvailability(
             new AvailabilityRequest { ResourceId = "4052-R2" }, null!);
 
@@ -54,6 +58,8 @@ public class CapacityGrpcServiceTests
     [Fact]
     public async Task Release_SameBookingTwice_SecondReleaseFails()
     {
+        CapacityGrpcService.Reset();
+
         string bookingId = Guid.NewGuid().ToString();
 
         await _service.Reserve(new CapacityChangeRequest
@@ -91,6 +97,8 @@ public class CapacityGrpcServiceTests
     [Fact]
     public async Task Adjust_ValidBooking_UpdatesCapacity()
     {
+        CapacityGrpcService.Reset();
+
         string bookingId = Guid.NewGuid().ToString();
 
         await _service.Reserve(new CapacityChangeRequest
@@ -121,6 +129,8 @@ public class CapacityGrpcServiceTests
     [Fact]
     public async Task Adjust_InsufficientCapacity_DoesNotChangeCapacity()
     {
+        CapacityGrpcService.Reset();
+
         string bookingId = Guid.NewGuid().ToString();
 
         await _service.Reserve(new CapacityChangeRequest
@@ -146,5 +156,70 @@ public class CapacityGrpcServiceTests
 
         Assert.False(result.Success);
         Assert.Equal(before.RemainingCapacity, after.RemainingCapacity);
+    }
+
+    [Fact]
+    public async Task Reset_RestoresAllInitialCapacities()
+    {
+        CapacityGrpcService.Reset();
+
+        await _service.Reserve(new CapacityChangeRequest
+        {
+            ResourceId = "4052-R1",
+            Seats = 2,
+            BookingId = Guid.NewGuid().ToString()
+        }, null!);
+
+        await _service.Reserve(new CapacityChangeRequest
+        {
+            ResourceId = "4052-R2",
+            Seats = 3,
+            BookingId = Guid.NewGuid().ToString()
+        }, null!);
+
+        CapacityGrpcService.Reset();
+
+        var r1 = await _service.GetAvailability(
+            new AvailabilityRequest { ResourceId = "4052-R1" }, null!);
+
+        var r2 = await _service.GetAvailability(
+            new AvailabilityRequest { ResourceId = "4052-R2" }, null!);
+
+        var r3 = await _service.GetAvailability(
+            new AvailabilityRequest { ResourceId = "4052-R3" }, null!);
+
+        Assert.Equal(4072, r1.RemainingCapacity);
+        Assert.Equal(4077, r2.RemainingCapacity);
+        Assert.Equal(4082, r3.RemainingCapacity);
+    }
+
+    [Fact]
+    public async Task Reset_ClearsPreviousReservations()
+    {
+        CapacityGrpcService.Reset();
+
+        string bookingId = Guid.NewGuid().ToString();
+
+        await _service.Reserve(new CapacityChangeRequest
+        {
+            ResourceId = "4052-R1",
+            Seats = 2,
+            BookingId = bookingId
+        }, null!);
+
+        CapacityGrpcService.Reset();
+
+        var release = await _service.Release(new CapacityChangeRequest
+        {
+            ResourceId = "4052-R1",
+            Seats = 2,
+            BookingId = bookingId
+        }, null!);
+
+        var availability = await _service.GetAvailability(
+            new AvailabilityRequest { ResourceId = "4052-R1" }, null!);
+
+        Assert.False(release.Success);
+        Assert.Equal(4072, availability.RemainingCapacity);
     }
 }
