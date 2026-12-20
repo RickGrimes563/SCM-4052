@@ -202,14 +202,47 @@ app.Use(async (context, next) =>
                 using var json =
                     System.Text.Json.JsonDocument.Parse(message);
 
-                var type = json.RootElement.TryGetProperty(
+                var root = json.RootElement;
+
+                var type = root.TryGetProperty(
                     "type", out var typeElement)
                     ? typeElement.GetString()
                     : null;
 
-                responseMessage = type == "subscribe"
-                    ? "{\"type\":\"ack\",\"message\":\"Subscription successful\"}"
-                    : "{\"type\":\"error\",\"message\":\"Unsupported message type\"}";
+                if (type == "subscribe")
+                {
+                    var resourceId = root.TryGetProperty(
+                        "resourceId", out var resourceElement)
+                        ? resourceElement.GetString()
+                        : null;
+
+                    if (string.IsNullOrWhiteSpace(resourceId))
+                    {
+                        responseMessage =
+                            "{\"type\":\"error\",\"message\":\"resourceId is required\"}";
+                    }
+                    else if (!manager.Subscribe(
+                        connectionId, resourceId))
+                    {
+                        responseMessage =
+                            "{\"type\":\"error\",\"message\":\"Subscription failed\"}";
+                    }
+                    else
+                    {
+                        responseMessage =
+                            System.Text.Json.JsonSerializer.Serialize(new
+                            {
+                                type = "ack",
+                                message = "Subscription successful",
+                                resourceId = resourceId
+                            });
+                    }
+                }
+                else
+                {
+                    responseMessage =
+                        "{\"type\":\"error\",\"message\":\"Unsupported message type\"}";
+                }
             }
             catch
             {

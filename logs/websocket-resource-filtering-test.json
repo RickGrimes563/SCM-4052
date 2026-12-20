@@ -1,0 +1,16 @@
+{
+  "test": "WebSocket Resource Subscription Filtering",
+  "date": "2026-12-20",
+  "results": {
+    "R1_subscription_acknowledged": true,
+    "R2_subscription_acknowledged": true,
+    "R1_subscriber_received_R1_event": true,
+    "R2_subscriber_did_not_receive_R1_event": true,
+    "R2_subscriber_received_R2_event": true,
+    "R1_event_type": "BookingCreated",
+    "R1_remaining_capacity": 4069,
+    "R2_event_type": "BookingCreated",
+    "R2_remaining_capacity": 4075
+  },
+  "status": "Passed"
+}
