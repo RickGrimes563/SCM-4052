@@ -1,0 +1,16 @@
+{
+  "test": "WebSocket Update and Cancel Notifications",
+  "result": "PASS",
+  "bookingId": "ebd21f1d-1216-41e6-a38a-82a304ad2371",
+  "resourceId": "4052-R1",
+  "events": [
+    {
+      "eventType": "BookingUpdated",
+      "remainingCapacity": 4070
+    },
+    {
+      "eventType": "BookingCancelled",
+      "remainingCapacity": 4072
+    }
+  ]
+}
