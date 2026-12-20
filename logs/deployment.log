@@ -292,3 +292,59 @@ Restarting deployments to use newly loaded images...
 Windows PowerShell transcript end
 End time: 20261220115936
 **********************
+**********************
+Windows PowerShell transcript start
+Start time: 20261220133456
+Username: YOUSSEF\youss
+RunAs User: YOUSSEF\youss
+Configuration Name: 
+Machine: YOUSSEF (Microsoft Windows NT 10.0.26300.0)
+Host Application: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -noexit -command try { . "c:\Users\youss\AppData\Local\Programs\Microsoft VS Code\b0a88f1ae0\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Process ID: 11352
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is C:\Users\youss\Documents\SCM-4052\logs\deployment.log
+===== SCM-4052 CI/CD STARTED =====
+
+[1/8] Reading Git commit...
+Commit: 9f932297b18b07761bcefc5f5eba494b39be0310
+
+[2/8] Building .NET solution...
+
+
+[3/8] Running automated tests...
+
+
+[4/8] Building Docker images...
+
+
+[5/8] Loading images into Kind...
+
+
+
+[6/8] Applying Kubernetes manifests...
+
+
+Restarting deployments to use newly loaded images...
+
+
+
+[7/8] Waiting for deployments...
+
+
+
+[8/8] Checking final pods...
+
+
+===== CI/CD COMPLETED SUCCESSFULLY =====
+**********************
+Windows PowerShell transcript end
+End time: 20261220133541
+**********************
